@@ -1,0 +1,7 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {products,cartTotal,cartCount,updateCart,orderMessage,filterCatalog} from './catalog.js'
+test('cart add, increment, removal and totals',()=>{let cart=updateCart({},products[0].id,2);cart=updateCart(cart,products[1].id,1);assert.equal(cartCount(cart),3);assert.equal(cartTotal(cart),155000);cart=updateCart(cart,products[0].id,-2);assert.equal(cartCount(cart),1);assert.equal(cartTotal(cart),85000)})
+test('unknown products ignored and quantity bounded',()=>{assert.deepEqual(updateCart({},'unknown',1),{});assert.equal(updateCart({},products[0].id,120)[products[0].id],99);assert.deepEqual(updateCart({},products[0].id,-1),{})})
+test('order message contains line and totals and demo notice',()=>{const message=orderMessage({[products[0].id]:2},{name:'Sample Buyer',location:'Dar es Salaam'});assert.match(message,/Aloe Ever-Shield × 2/);assert.match(message,/70,000/);assert.match(message,/Sample Buyer/);assert.match(message,/Sample order/)})
+test('search category price sorting and favorites are functional',()=>{assert.equal(filterCatalog({query:'toothgel'}).length,1);assert.equal(filterCatalog({category:'skincare'}).length,2);assert.ok(filterCatalog({price:'under'}).every(p=>p.price<50000));assert.equal(filterCatalog({sort:'low'})[0].id,'aloe-lips');assert.deepEqual(filterCatalog({saved:['propolis']}).map(p=>p.id),['propolis']);assert.equal(filterCatalog({query:'unknown product'}).length,0)})
