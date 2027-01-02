@@ -21,6 +21,7 @@ export default function ShowroomCanvas({progressRef,selectedRef,onPick,onReady,o
   const fill=new THREE.DirectionalLight(0xd8eeff,.32);fill.position.set(5,2,5);scene.add(fill)
   const podium=new THREE.Mesh(new THREE.CylinderGeometry(2.83,2.96,.34,80),new THREE.MeshStandardMaterial({color:0x405633,roughness:.78,metalness:.08}));podium.scale.z=.57;podium.position.y=-.14;if(!singleId)scene.add(podium)
   const top=new THREE.Mesh(new THREE.CircleGeometry(2.80,80),new THREE.MeshStandardMaterial({color:0x708258,roughness:.86}));top.rotation.x=-Math.PI/2;top.position.y=.035;top.scale.y=.57;if(!singleId)scene.add(top)
+  let singleHeight=2.6, singleCenter=1.3
   let pointerX=0,pointerY=0,drag=0,dragging=false,lastX=0,pressX=0,pressY=0,visible=true,loaded=false,p=0
   const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches
   const list=singleId?[singleId]:ids
@@ -31,6 +32,11 @@ export default function ShowroomCanvas({progressRef,selectedRef,onPick,onReady,o
   Promise.all(list.map(id=>loader.loadAsync('/assets/3d/'+id+'.glb'))).then(gltfs=>{
    if(disposed){gltfs.forEach(g=>cleanupGroup(g.scene));return}
    gltfs.forEach((g,i)=>{const model=new THREE.Group();model.add(g.scene);model.userData.index=i;scene.add(model);objects.push(model)})
+   if(singleId){
+    const box=new THREE.Box3().setFromObject(objects[0])
+    singleHeight=box.max.y-box.min.y
+    singleCenter=(box.max.y+box.min.y)/2
+   }
    loaded=true;draw();onReady?.()
   }).catch(()=>{if(!disposed)onFail?.()})
   const move=e=>{const r=host.getBoundingClientRect();pointerX=(e.clientX-r.left)/r.width-.5;pointerY=(e.clientY-r.top)/r.height-.5;if(dragging){drag+=(e.clientX-lastX)*.009;lastX=e.clientX}}
@@ -47,13 +53,13 @@ export default function ShowroomCanvas({progressRef,selectedRef,onPick,onReady,o
    const focused=singleId?1:smooth((p-.15)/.24)*(1-smooth((p-.61)/.24)),selected=singleId?0:selectedRef?.current??1
    const aspect=Math.max(.5,camera.aspect),dist=Math.max(7.5,9.8/aspect)
    // A real camera dolly: push into the chosen pack, then reveal the family again.
-   const cameraZ=singleId?Math.max(5.6,3.6/aspect):dist
-   camera.position.set(pointerX*.28*(reduce?0:1),singleId?2.0:2.95-focused*.6,cameraZ-focused*(singleId?0:.15));camera.lookAt(0,singleId?1.47:1.60,0)
+   const cameraZ=singleId?Math.max(singleHeight*2.25,3.9/aspect):dist
+   camera.position.set(pointerX*.28*(reduce?0:1),singleId?singleCenter+.38:2.95-focused*.6,cameraZ-focused*(singleId?0:.15));camera.lookAt(0,singleId?singleCenter:1.60,0)
    const xs=[-2.0,-.57,.76,1.96],zs=[-.28,.30,.33,-.13],scales=[.96,1.14,.97,.90]
    objects.forEach((obj,i)=>{
     const chosen=i===selected, f=focused*(chosen?1:0),hide=chosen?0:focused,
     bx=singleId?0:xs[i],scale=singleId?1:scales[i],angle=singleId?0:[-.15,.18,-.12,.2][i]
-    v.set(bx*(1-f)+Math.sign(bx||1)*hide*1.8,(singleId?0:.04)+f*.18-hide*.7+(reduce?0:Math.sin(t*.95+i)*.035),singleId?0:zs[i]+f*.25)
+    v.set(bx*(1-f)+Math.sign(bx||1)*hide*1.8,(singleId ? .105 : .04+f*.18-hide*.7)+(reduce?0:Math.sin(t*.95+i)*.035),singleId?0:zs[i]+f*.25)
     obj.position.lerp(v,.09);const s=singleId?1:scale*(1-hide*.89)+f*.16;obj.scale.setScalar(THREE.MathUtils.lerp(obj.scale.x,s,.10));obj.visible=hide<.98
     const r=angle+(reduce?0:Math.sin(t*.5+i)*.06)+f*0.25*Math.sin(p*9)+(chosen?drag:0)
     obj.rotation.y=THREE.MathUtils.lerp(obj.rotation.y,r,.1);obj.rotation.z=reduce?0:(chosen?Math.sin(t*.6)*.012:0)
