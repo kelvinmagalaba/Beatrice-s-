@@ -3,7 +3,7 @@ Run blender -b -t 6 -P scripts/collection_turns.py. ffmpeg with libwebp required
 """
 from pathlib import Path
 from mathutils import Vector
-import bpy, math, os, subprocess, tempfile
+import bpy, math, os, shutil, subprocess, tempfile
 root=Path(__file__).resolve().parents[1]/"public"/"assets"
 out=root/"turns"
 out.mkdir(exist_ok=True)
@@ -24,13 +24,13 @@ bpy.ops.object.select_all(action='SELECT')
 bpy.ops.object.delete(use_global=False)
 s=bpy.context.scene
 s.render.engine='CYCLES'
-s.cycles.samples=10
+s.cycles.samples=20
 s.cycles.use_denoising=False
 s.cycles.max_bounces=3
 s.cycles.diffuse_bounces=1
 s.cycles.glossy_bounces=1
-s.render.resolution_x=480
-s.render.resolution_y=720
+s.render.resolution_x=400
+s.render.resolution_y=600
 s.render.resolution_percentage=100
 s.render.film_transparent=True
 s.render.image_settings.file_format='PNG'
@@ -49,19 +49,23 @@ cam=bpy.data.objects.new('Product orbit',camd)
 bpy.context.collection.objects.link(cam)
 s.camera=cam
 camd.type='ORTHO'
-for slug,height in [('ever-shield',2.60),('aloe-gel',3.12),('bee-honey',2.75),('propolis',2.62)]:
+for slug,height in [('ever-shield',2.60),('aloe-gel',3.12),('propolis',2.62)]:
  bpy.ops.import_scene.gltf(filepath=str(root/'3d'/(slug+'.glb')))
  meshes=list(bpy.context.selected_objects)
- camd.ortho_scale=height*1.135
+ camd.ortho_scale=height*1.16
  with tempfile.TemporaryDirectory() as tmp:
-  for idx in range(25):
+  stills={11:"front",24:"turn"}
+  for idx in (stills if os.getenv("STILLS_ONLY") else range(25)):
    t=idx/24
-   a=math.radians(-19+45*t)
-   cam.location=(math.sin(a)*7,-math.cos(a)*7,height/2+(.6-.84*t))
+   a=math.radians(-26+56*t)
+   cam.location=(math.sin(a)*7,-math.cos(a)*7,height/2+(.85-1.25*t))
    aim(cam,height/2)
    s.render.filepath=str(Path(tmp)/f'{idx:02}.png')
    bpy.ops.render.render(write_still=True)
-   if idx==0:
-    subprocess.run(['ffmpeg','-loglevel','error','-y','-i',s.render.filepath,'-c:v','libwebp','-quality','94',str(out/(slug+'-cover.webp'))],check=True)
-  subprocess.run(['ffmpeg','-loglevel','error','-y','-framerate','25','-i',str(Path(tmp)/'%02d.png'),'-vf','tile=5x5','-frames:v','1','-c:v','libwebp','-quality','89',str(out/(slug+'.webp'))],check=True)
+   if idx in stills:
+    shutil.copyfile(s.render.filepath,root/"3d"/f"{slug}-{stills[idx]}.png")
+   if idx==5:
+    subprocess.run(['ffmpeg','-loglevel','error','-y','-i',s.render.filepath,'-c:v','libwebp','-quality','89',str(out/(slug+'-cover.webp'))],check=True)
+  if not os.getenv('STILLS_ONLY'):
+   subprocess.run(['ffmpeg','-loglevel','error','-y','-framerate','25','-i',str(Path(tmp)/'%02d.png'),'-vf','tile=5x5','-frames:v','1','-c:v','libwebp','-quality','81',str(out/(slug+'.webp'))],check=True)
  for o in meshes:bpy.data.objects.remove(o,do_unlink=True)

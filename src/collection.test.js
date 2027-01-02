@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import {products,orderMessage} from './catalog.js'
 
 const assets = file => new URL('../public/assets/'+file,import.meta.url)
-const models = ['ever-shield','aloe-gel','propolis','bee-honey']
+const models = ['ever-shield','aloe-gel','propolis']
 test('each hero pack has a matching GLB, a cover and 25 transparent product frames',()=>{
  for(const id of models){
   assert.ok(products.some(p=>p.id===id))
@@ -25,7 +25,7 @@ test('the collection video contains a video track without an audio track',()=>{
 })
 test('a Kiswahili multi-item order includes the subtotal and both products',()=>{
  const message=orderMessage({'ever-shield':2,'aloe-gel':1},{location:'Dar es Salaam'},'sw')
- for(const phrase of ['Habari Beatrice','Aloe Ever-Shield × 2','Forever Aloe Vera Gel × 1','Jumla ya bidhaa','155,000','Dar es Salaam'])assert.ok(message.includes(phrase),phrase)
+ for(const phrase of ['Habari Beatrice','Aloe Ever-Shield × 2','Forever Aloe Vera Gel × 1','Jumla ya bidhaa','143,623','Dar es Salaam'])assert.ok(message.includes(phrase),phrase)
 })
 test('all campaign pages have local WebP media and a portrait cover',()=>{
  for(const name of ['lagoon','pool-phone','harvest','desk','forest','botanical','aloe-light','studio','hero']){
@@ -33,11 +33,11 @@ test('all campaign pages have local WebP media and a portrait cover',()=>{
   assert.equal(file.toString('ascii',8,12),'WEBP',name)
  }
 })
-test('the three story chapters and the four film products can be ordered in both languages',()=>{
+test('the three story chapters and the available film products can be ordered in both languages',()=>{
  const cart=Object.fromEntries(models.map(id=>[id,1]))
  for(const lang of ['en','sw']){
   const draft=orderMessage(cart,{},lang)
   for(const id of models)assert.ok(draft.includes(products.find(item=>item.id===id).name+' × 1'))
-  assert.ok(draft.includes('247,000'))
+  assert.ok(draft.includes('182,523'))
  }
 })

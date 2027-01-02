@@ -1,28 +1,19 @@
-# Beatrice Wellness — cinematic ecommerce storefront
+# Beatrice Wellness Tanzania
 
-React and Vite power the bilingual Beatrice Wellness shop. The mobile storefront displays one featured pack at a time. Swipe across the product or tap the arrows to switch packs. Vertical scrolling moves the camera and changes the product angle with native page scrolling. Select View in 3D to load a draggable Three.js model. Phones without WebGL can scrub a shorter range of pre-rendered angles.
+A Swahili-first React storefront for an independent adviser. Run `npm ci`, `npm test`, `npm run dev` or `npm run build`. Serve the static `dist` folder at the site root.
 
-The responsive storefront includes eight reference listings, home and shop routes, product detail pages, search, categories, sorting and price filters, persistent saved products and cart, a quantity stepper, and a WhatsApp order preview in English and Kiswahili.
+## Storefront
 
-This is a client-side demo, not a live production shop. The catalogue and packaging reference images are provisional: verify current Tanzanian product packaging, availability, permission to use the images and real prices with the business before launch. The product images are illustrative references, not evidence of inventory. Generated pool images provide separate widescreen and portrait backgrounds. The hands holding aloe and the service desk are illustrations. The film uses a generated garden scene alongside the original Higgsfield backgrounds. No business WhatsApp number is configured; the demo can copy an order or open WhatsApp to choose a recipient. No payment, customer accounts, server-side order storage or inventory is live.
+- Four featured items, a goal filter, three-step finder, quick views, product details, saved items and a local cart. Featured picks are selected for the demo and do not represent audited sales rankings.
+- Use `/?page=shop`, `/?item=015`, `/?page=faq`, `#partner`, `#studio`, `#edit`, `#story` and `#contact`. The model viewer loads on demand. A pre-rendered turn sequence works on devices without WebGL.
+- Product and FAQ structured data come from the same records as the visible pages. A private site cannot be indexed publicly.
+- The customer reviews the order and sends a WhatsApp draft. This site has no payment gateway, order storage or member verification. No identity number, PIN, card details or password are collected. Payment selection expresses a preference.
+- For local delivery in Dar, the customer requests a quote by district. The map links to the Forever Tanzania office. Confirm availability, pickup, terms and shipping with the adviser. Regional delivery is estimated at TZS 8,000.
+- Retail groups of three Aloe Vera Gel bottles use the Tri-Pak price. Member previews round a 5% discount per single item to the nearest TZS. The two offers are separate. The membership overview provides a way to ask about registration without using another sponsor's link.
+- Feedback is private by default. Publish only approved reviews in `src/shopping.js`. No sample endorsements are displayed.
 
-## Develop
-`npm install`; `npm run dev`; `npm test`; `npm run build`.
+## Catalogue maintenance
 
-## Store routes
+Retail reference prices inclusive of VAT, item codes, package sizes and catalogue thumbnails were sourced from the [Tanzania product listing](https://aloesante.com/tza/en-tz/). Packaging and trademarks belong to their respective owners. Confirm pricing, media permissions and seller terms before a commercial launch. See [Forever Tanzania](https://foreverliving.com/tza/en-tz/contact-forever-living), [account comparison](https://foreverliving.com/tza/en-tz/compare-fbo-pc) and [customer FAQ](https://foreverliving.com/tza/en-tz/forever-living-faq).
 
-Home opens the interactive product collection. Use `#shop`, `#saved` and `#product/ever-shield` for browsing and details. The Aloe Edit at `#edit` follows three products with linked scroll chapters. Studio at `#studio` combines the film, products and event inquiries. The business profile is at `#story`. Contact at `#contact` prepares an editable WhatsApp inquiry by topic and offers a separate Instagram link.
-
-The four illustrated GLB models in `public/assets/3d/` come from `scripts/build_models.py`. The models have photo-projected front labels and simplified sides and backs.
-
-## Mobile store and Studio
-
-The home scene uses four 5 × 5 WebP sheets of transparent Blender frames. The initial view only needs the background and covers. Motion preferences and data saver control when a sheet loads. To regenerate the media, use Blender with Cycles, then FFmpeg with libwebp and libx264.
-
-```sh
-blender -b -t 6 -P scripts/collection_turns.py
-sh scripts/encode_turns.sh
-sh scripts/studio_film.sh
-```
-
-The film plays on request on the dedicated Studio & events page. The product link follows each 2.5-second shot. Keep the order in src/Pages.jsx synchronized with scripts/studio_film.sh when editing it. Event inquiries use the support sheet until Beatrice supplies confirmed dates and venues.
+Edit `src/stock.js` for the catalogue and `src/catalog.js` for pricing rules, WhatsApp and shipping. After a price change regenerate both static lists with `python3 scripts/price-list.py` from the project root using ReportLab and Node. Recheck the bundle and FAQ figures. Refresh product pictures under `public/assets/tz` using the three-digit code as the filename.

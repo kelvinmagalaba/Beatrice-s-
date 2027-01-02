@@ -1,3 +1,5 @@
+import {useMarket} from './Market.jsx'
+import {chat} from './catalog.js'
 import React,{useRef,useEffect,useState} from 'react'
 import {Box,Instagram,ShoppingBag,Play,CalendarDays,Plus,MessageCircle,Check,Clapperboard,MapPin} from 'lucide-react'
 import {money,products} from './catalog'
@@ -17,6 +19,7 @@ const chapters=[
  sw:['Ustawi','Aloe','glasini.','Kinywaji cha aloe vera cha lita moja. Angalia maelekezo ya kutumia na kuhifadhi kwenye chupa.']}
 ]
 function Chapter({item,lang,add,onProduct,register}){
+ const {price}=useMarket()
  const ref=useRef(null),stage=useRef(null)
  const sw=lang==='sw',p=find(item.id),[tag,a,b,copy]=item[lang]
  useEffect(()=>register(ref.current,item.id),[item.id,register])
@@ -33,7 +36,7 @@ function Chapter({item,lang,add,onProduct,register}){
    </button>
    <div className="chapter-sale">
     <button className="under" onClick={()=>onProduct(p)}>{p.name}</button>
-    <button className="solid milk" onClick={e=>add(p,1,e.currentTarget)}><ShoppingBag size={18}/>{sw?'Ongeza':'Add to bag'} <i/> {money(p.price)}</button>
+    <button className="solid milk" onClick={e=>add(p,1,e.currentTarget)}><ShoppingBag size={18}/>{sw?'Ongeza':'Add to bag'} <i/> {money(price(p))}</button>
    </div>
   </div>
  </section>
@@ -67,8 +70,9 @@ export function Edit(props){
  </main>
 }
 
-const shots=['ever-shield','propolis','bee-honey','aloe-gel'].map(find)
+const shots=['ever-shield','propolis',null,'aloe-gel'].map(find)
 export function Cinema({lang,openQuick,openSupport,goShop}){
+ const {price}=useMarket()
  const sw=lang==='sw',player=useRef(null)
  const [shot,setShot]=useState(0),[started,setStarted]=useState(false),[error,setError]=useState(false)
  function play(){
@@ -87,12 +91,12 @@ export function Cinema({lang,openQuick,openSupport,goShop}){
      {!started&&<button className="projector" onClick={play} aria-label={sw?'Cheza video':'Play collection film'}><span><Play fill="currentColor" size={26}/></span>
       <b>{sw?'Bidhaa kwa karibu':'The collection film'}</b><small>{error?(sw?'Jaribu tena':'Try again'):'00:10'}</small></button>}
     </div>
-    {started?<div className="film-buy"><button onClick={()=>{player.current.pause();openQuick(shots[shot])}}><ShoppingBag size={19}/> {sw?'Nunua':'Shop'} {shots[shot].name}</button></div>:
+    {started?<div className="film-buy">{!shots[shot]?<button onClick={()=>{player.current.pause();openSupport()}}>{sw?'Uliza kuhusu asali':'Ask about honey'}</button>:<button onClick={()=>{player.current.pause();openQuick(shots[shot])}}><ShoppingBag size={19}/> {sw?'Nunua':'Shop'} {shots[shot].name}</button>}</div>:
      <div className="film-buy"><a href={instagram} target="_blank" rel="noopener noreferrer"><Instagram size={20}/>{sw?'Video za Beatrice':'More from Beatrice'}</a></div>}
    </div>
   </section>
   <section className="film-rail"><h2>{sw?'Bidhaa kwenye video':'Shop the film'}</h2>
-   <div>{shots.map((p,i)=><button key={p.id} className={shot===i&&started?'on-screen':''} onClick={()=>{player.current.pause();openQuick(p)}}><img src={'/assets/turns/'+p.id+'-cover.webp'} alt=""/><span>{p.name}<small>{money(p.price)}</small></span><Plus size={18}/></button>)}</div>
+   <div>{shots.map((p,i)=>p?<button key={p.id} className={shot===i&&started?'on-screen':''} onClick={()=>{player.current.pause();openQuick(p)}}><img src={'/assets/turns/'+p.id+'-cover.webp'} alt=""/><span>{p.name}<small>{money(price(p))}</small></span><Plus size={18}/></button>:<button key="honey" onClick={()=>openSupport()}><img alt="" src="/assets/turns/bee-honey-cover.webp"/><span>Forever Bee Honey<small>{sw?"Uliza Beatrice":"Ask Beatrice"}</small></span></button>)}</div>
   </section>
   <Reveal className="events-panel" id="event-section">
    <div><span className="rubric"><CalendarDays size={20}/> {sw?'Matukio yajayo':'Upcoming events'}</span>
@@ -135,12 +139,12 @@ export function Contact({lang,goShop}){
  const sw=lang==='sw',[topic,setTopic]=useState(0),[note,setNote]=useState('')
  const msg=(sw?'Habari Beatrice! ':'Hello Beatrice! ')+topics[topic][sw?4:3]+(note.trim()?'\n'+note.trim():'')
  const questions=sw?[
-  ['Ninawezaje kuagiza?','Weka bidhaa kwenye kikapu, hakiki idadi na jumla, kisha fungua WhatsApp na uchague namba ya Beatrice kutuma oda.'],
-  ['Bei na upatikanaji vinathibitishwaje?','Hizi ni bei za mfano. Wasiliana na Beatrice akupe bei ya sasa na kuthibitisha bidhaa iliyopo.'],
+  ['Ninawezaje kuagiza?','Weka bidhaa kwenye kikapu, hakiki idadi na jumla, kisha fungua WhatsApp utume oda kwa Beatrice.'],
+  ['Bei na upatikanaji vinathibitishwaje?','Bei hizi ni za rejea na zinajumuisha VAT 18%. Wasiliana na Beatrice akupe bei ya sasa na kuthibitisha bidhaa iliyopo.'],
   ['Gharama ya kufikisha oda ni kiasi gani?','Tuma eneo lako kwa Beatrice. Atathibitisha gharama za kufikisha oda na muda kabla ya malipo.']
  ]:[
-  ['How do I place an order?','Add products to your bag, review the quantities and subtotal, then open WhatsApp and select Beatrice to send the order.'],
-  ['Are the prices and stock confirmed?','Prices shown are samples. Ask Beatrice for current prices and availability before you place an order.'],
+  ['How do I place an order?','Add products to your bag, review the quantities and subtotal, then open WhatsApp and send the message to Beatrice.'],
+  ['Are the prices and stock confirmed?','Reference prices include 18% VAT. Ask Beatrice for current prices and availability before you place an order.'],
   ['How much is delivery?','Share your area with Beatrice so she can confirm the delivery fee and timing before payment.']
  ]
  return <main className="care-page">
@@ -151,9 +155,9 @@ export function Contact({lang,goShop}){
     <p>{sw?'Ungependa kumuuliza Beatrice kuhusu nini?':'What would you like to ask Beatrice about?'}</p>
     <div className="topics">{topics.map(([id,en,k],i)=><button key={id} aria-pressed={i===topic} onClick={()=>setTopic(i)}>{i===topic&&<Check size={16}/>}{sw?k:en}</button>)}</div>
     <textarea maxLength={450} rows="3" placeholder={sw?'Andika swali lako…':'Write your question…'} value={note} onChange={e=>setNote(e.target.value)} aria-label={sw?'Swali lako':'Your question'}/>
-    <div className="row-actions"><a className="solid" href={'https://wa.me/?text='+encodeURIComponent(msg)} target="_blank" rel="noopener noreferrer"><WhatsApp/>{sw?'Fungua WhatsApp':'Open WhatsApp'}</a>
+    <div className="row-actions"><a className="solid" href={chat(msg)} target="_blank" rel="noopener noreferrer"><WhatsApp/>{sw?'Fungua WhatsApp':'Open WhatsApp'}</a>
     <a className="under" href={instagram} target="_blank" rel="noopener noreferrer"><Instagram size={19}/> Instagram</a></div>
-    <small>{sw?'Chagua namba ya Beatrice kwenye WhatsApp ili kutuma ujumbe.':'Choose Beatrice’s contact in WhatsApp to send your message.'}</small>
+    <small>{sw?'Beatrice Herman · +255 650 469 749':'Beatrice Herman · +255 650 469 749'}</small>
    </div>
    <div className="desk"><img alt="" src="/assets/desk.webp"/></div>
   </section>

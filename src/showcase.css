@@ -1,0 +1,76 @@
+.garden{--cream:#f8fbef;isolation:isolate;background:var(--cream);overflow:hidden}
+.garden-label,.garden-actions,.garden-selector,.garden-buy,.garden-model,.garden-step,.garden-add{display:flex;align-items:center}
+.garden-label{width:fit-content;gap:8px;font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;padding:8px 15px;background:linear-gradient(110deg,#fff4c8,#fce27b);color:#34512d;border-radius:30px}
+.garden h1{font:750 clamp(70px,6.1vw,104px)/1.04 Manrope;letter-spacing:-.077em;margin:24px 0 0;color:#103d2a}
+.garden h1 em{font:italic 400 1.05em/1.03 var(--serif);letter-spacing:-.07em;position:relative;display:inline-block;color:#267043}
+.garden h1 svg{position:absolute;bottom:-.22em;left:0;width:103%;height:.18em;fill:#efbc27;transform-origin:left}
+.garden-copy p{max-width:37ch;color:#345042;margin:36px 0 0;font-size:clamp(17px,1.24vw,21px);line-height:1.55;letter-spacing:-.02em;text-wrap:pretty}
+.garden-actions .solid{background:#16663d;padding:0 clamp(18px,1.6vw,30px);font-size:16px;min-height:54px;gap:9px;font-weight:750}
+.garden-perks{padding:clamp(38px,3.5vw,66px) var(--gutter) clamp(42px,4.5vw,80px);background:#fffef9}
+.garden-perks h2{text-align:center;margin:0 auto .8em;font-size:clamp(35px,3.35vw,56px);font-weight:750;letter-spacing:-.058em;line-height:1.16}
+.garden-perks h2 em{font:italic 400 1.09em/1 var(--serif);color:#23713e;letter-spacing:-.06em}
+.garden-benefits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:1100px;margin:auto}
+.garden-benefits>div{background:linear-gradient(115deg,#edf6e7,#f7fbf2);border:1px solid #d2e3c8;border-radius:17px;padding:clamp(18px,1.45vw,28px) clamp(18px,2vw,32px);display:flex;align-items:center;gap:20px}
+.garden-benefits>div:nth-child(even){background:linear-gradient(115deg,#fff9e8,#fff3c9);border-color:#f4e5b2}
+.garden-benefits svg{color:#28834e}
+.garden-benefits h3{font-size:18px;letter-spacing:-.03em;font-weight:800;line-height:1.28}
+.garden-benefits p{font-size:16px;color:#3d5847;line-height:1.48;margin-top:4px;letter-spacing:-.017em}
+.garden{position:relative}
+.garden-layout{display:grid;grid-template-columns:45% 55%;max-width:1120px;width:calc(100% - 2 * var(--gutter));margin:auto}
+.garden-copy{position:relative;z-index:1;padding:clamp(30px,3vw,44px) 0;align-self:center}
+.garden-label{font-size:11px;padding:6px 12px}
+.garden h1{font-size:clamp(48px,4.9vw,70px);margin-top:15px}
+.garden-copy p{max-width:32ch;margin-top:24px;font-size:17px}
+.garden-actions{gap:10px;margin-top:20px;flex-wrap:wrap}
+.garden-actions .solid{min-height:44px;gap:8px;padding-inline:22px;font-size:14px}
+.garden-actions .ask{background:#ffffffcf;border:1px solid #729576;color:#185737}
+.garden-scene{position:relative;align-self:stretch}
+.garden-perks{padding-block:24px}
+.garden-perks h2{font-size:27px}
+.garden-benefits{grid-template-columns:repeat(4,1fr);gap:10px}
+.garden-benefits>div{gap:10px;padding:14px;border-radius:12px}
+.garden-benefits svg{width:24px;flex:none}
+.garden-benefits h3{font-size:15px}
+.garden-benefits p{font-size:13px;margin-top:3px}
+@media(hover:hover){
+ .garden-actions .solid:hover,.garden-model:hover{background:var(--jade);color:#fff}
+}
+@media(max-width:940px){
+ .garden-actions .solid{padding-inline:14px;font-size:13px}
+ .garden-benefits{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:790px){
+ .garden-actions{flex-direction:column;align-items:start;gap:6px;margin-top:12px}
+ .garden-actions .solid{min-height:39px;width:min(170px,100%);gap:5px;padding:0 5px}
+ .garden-layout{grid-template-columns:43% 57%}
+ .garden h1{font-size:clamp(33px,7.6vw,47px)}
+ .garden-copy p{font-size:14px;margin-top:18px}
+}
+@media(max-width:560px){
+ .garden-copy{padding-block:14px}
+ .garden-label{padding:4px 7px;gap:4px;font-size:10px;letter-spacing:.05em}
+ .garden-label svg{width:12px;height:12px}
+ .garden h1{font-size:clamp(28px,8.1vw,40px);margin-top:8px}
+ .garden-copy p{font-size:13px;line-height:1.3;letter-spacing:-.024em;margin:14px 0 0}
+ .garden-actions{margin-top:10px}
+ .garden-actions .solid{min-height:38px;font-size:12px;letter-spacing:-.03em}
+ .garden-perks h2{font-size:22px}
+ .garden-benefits{gap:6px}
+ .garden-benefits>div{padding:10px 7px;gap:6px;align-items:start}
+ .garden-benefits h3{font-size:13px}
+ .garden-benefits p{font-size:12px}
+ .garden-benefits svg{width:19px;height:19px}
+}
+@media(max-height:660px) and (max-width:600px){
+ .garden-label,.garden-copy p{display:none}
+ .garden-copy{padding-block:10px}
+ .garden h1{margin:0}
+ .garden-actions{margin-top:15px;gap:5px}
+ .garden-actions .solid{min-height:35px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .garden-copy{animation:garden-intro .55s var(--sweep) both}
+ .garden h1 svg{animation:garden-line .65s .18s var(--sweep) both}
+ @keyframes garden-intro{from{opacity:.45;transform:translateY(9px)}}
+ @keyframes garden-line{from{transform:scaleX(0)}}
+}
